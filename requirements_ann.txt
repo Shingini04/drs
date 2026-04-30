@@ -1,0 +1,6 @@
+tensorflow-macos==2.16.2
+tensorflow-metal==1.2.0
+scikit-learn>=1.3
+pandas>=2.0
+numpy>=1.26,<2.0
+matplotlib>=3.7
