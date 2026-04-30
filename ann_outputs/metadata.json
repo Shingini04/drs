@@ -59,5 +59,21 @@
     "1": 1
   },
   "extra_input": "log_Depth_km",
-  "target_transform": "log10(clip(SA, 1e-6, inf))"
+  "target_transform": "log10(clip(SA, 1e-6, inf))",
+  "excluded_targets": [
+    "PGD"
+  ],
+  "model_config": {
+    "hidden_neurons": 9,
+    "stem": 9,
+    "layers": [
+      9
+    ],
+    "head": 9,
+    "dropout": 0.06,
+    "noise": 0.015,
+    "l2": 0.0003,
+    "weight_decay": 1e-05,
+    "lr": 0.0007
+  }
 }

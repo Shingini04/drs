@@ -3,6 +3,7 @@ import gc
 import json
 import os
 import random
+import re
 import time
 
 os.environ.setdefault("MPLCONFIGDIR", os.path.join(os.getcwd(), ".matplotlib_cache"))
@@ -24,6 +25,11 @@ from tensorflow.keras.regularizers import l2
 
 SEED = 42
 EPS = 1e-6
+TARGET_COL_PATTERN = re.compile(r"^T\d+(?:\.\d+)?S$")
+
+
+def is_spectral_target(col):
+    return bool(TARGET_COL_PATTERN.match(str(col)))
 
 
 def seed_everything():
@@ -65,7 +71,7 @@ def prepare_data(data_path, subset_size):
         "Intra_Inter_Flag_enc",
         "log_Depth_km",
     ]
-    sa_cols = [col for col in df.columns if str(col).startswith("T")]
+    sa_cols = [col for col in df.columns if is_spectral_target(col)]
 
     x = df[input_cols].astype(np.float32)
     y = pd.DataFrame(np.log10(df[sa_cols].astype(np.float32).values.clip(min=EPS)), columns=sa_cols)
@@ -179,7 +185,7 @@ def run_studies(x_train, y_train, x_val, y_val, epochs):
             rows.append({"study": "learning_rate", "batch": 64, "lr": lr, "dropout": dropout, "neurons": 128, **result})
             print("done lr study:", rows[-1])
 
-    neurons_list = [16, 32, 64, 128, 256]
+    neurons_list = [4, 9, 16, 32, 64]
     for neurons in neurons_list:
         result = run_exp(x_train, y_train, x_val, y_val, neurons=neurons, batch=128, epochs=epochs)
         rows.append({"study": "neurons", "batch": 128, "lr": 1e-3, "dropout": 0.05, "neurons": neurons, **result})

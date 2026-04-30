@@ -38,6 +38,7 @@ warnings.filterwarnings("ignore")
 SEED = 42
 EPS = 1e-6
 DATA_PATH = "DRS_GeoMean (1).csv"
+TARGET_COL_PATTERN = re.compile(r"^T\d+(?:\.\d+)?S$")
 
 
 def seed_everything(seed=SEED):
@@ -66,6 +67,10 @@ def safe_label_encode(series):
     return encoded.astype(np.float32), encoder, mapping
 
 
+def is_spectral_target(col):
+    return bool(TARGET_COL_PATTERN.match(str(col)))
+
+
 def load_and_prepare(data_path):
     df = pd.read_csv(data_path)
     df = df.replace([np.inf, -np.inf], np.nan).dropna().reset_index(drop=True)
@@ -83,9 +88,9 @@ def load_and_prepare(data_path):
     if missing:
         raise ValueError(f"Missing required columns: {missing}")
 
-    sa_cols = [col for col in df.columns if str(col).startswith("T")]
+    sa_cols = [col for col in df.columns if is_spectral_target(col)]
     if not sa_cols:
-        raise ValueError("No target columns starting with T were found.")
+        raise ValueError("No spectral target columns matching T...S were found.")
 
     df["log_Rjb"] = np.log10(df["Rjb_km"].clip(lower=0.0) + 1.0)
     df["log_Vs30"] = np.log10(df["Vs30_m_s"].clip(lower=1e-8))
@@ -117,6 +122,7 @@ def load_and_prepare(data_path):
         "flag_mapping": flag_mapping,
         "extra_input": "log_Depth_km",
         "target_transform": "log10(clip(SA, 1e-6, inf))",
+        "excluded_targets": ["PGD"],
     }
     encoders = {"fault": fault_encoder, "flag": flag_encoder}
     return df, x, y_log, df["EQID"].values, metadata, encoders
@@ -166,7 +172,7 @@ def build_model(input_dim, output_dim, cfg):
     for units in cfg["layers"]:
         x = residual_mlp_block(x, units, cfg["dropout"], cfg["l2"])
 
-    x = Dense(96, activation="swish", kernel_regularizer=l2(cfg["l2"]))(x)
+    x = Dense(cfg["head"], activation="swish", kernel_regularizer=l2(cfg["l2"]))(x)
     x = Dropout(cfg["dropout"] * 0.5)(x)
     outputs = Dense(output_dim, dtype="float32", name="log10_sa")(x)
 
@@ -473,8 +479,10 @@ def main():
     y_test = scaler_y.transform(y_test_raw).astype(np.float32)
 
     cfg = {
-        "stem": 96,
-        "layers": [160, 160, 96],
+        "hidden_neurons": 9,
+        "stem": 9,
+        "layers": [9],
+        "head": 9,
         "dropout": 0.06,
         "noise": 0.015,
         "l2": 3e-4,
@@ -486,6 +494,7 @@ def main():
     print("Input columns:", metadata["input_cols"])
     print("Extra chosen input:", metadata["extra_input"])
     print("Target columns:", len(metadata["sa_cols"]))
+    print("Hidden neurons:", cfg["hidden_neurons"])
     print(
         "Split sizes:",
         f"train={len(train_idx)} ({len(np.unique(groups[train_idx]))} EQIDs),",
@@ -496,6 +505,7 @@ def main():
     tf.keras.backend.clear_session()
     gc.collect()
     model = build_model(x_train.shape[1], y_train.shape[1], cfg)
+    metadata["model_config"] = cfg
     train_ds = make_dataset(x_train, y_train, args.batch_size, shuffle=True)
     val_ds = make_dataset(x_val, y_val, args.batch_size)
 

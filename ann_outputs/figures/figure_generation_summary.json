@@ -1,7 +1,7 @@
 {
   "figures_dir": "ann_outputs/figures",
   "n_test_records": 5164,
-  "overall_mae_log10": 0.2985464036464691,
-  "overall_rmse_log10": 0.3857639354900733,
-  "overall_r2_log10": 0.8757312297821045
+  "overall_mae_log10": 0.30318164825439453,
+  "overall_rmse_log10": 0.3891578396640879,
+  "overall_r2_log10": 0.8735349774360657
 }

@@ -1,0 +1,9 @@
+Feature,MeanAbsAttribution
+Fault_Type_enc,0.04423681
+Intra_Inter_Flag_enc,0.14964874
+log_Depth_km,0.15122594
+log_Vs30,0.16053747
+Depth_km,0.16715157
+Rjb_km,0.22221354
+log_Rjb,0.303381
+Mag,0.84663206

@@ -13,5 +13,5 @@
   "subset_size": 6000,
   "validation_size": 2987,
   "epochs_limit": 160,
-  "runtime_seconds": 96.00691771507263
+  "runtime_seconds": 100.31571984291077
 }

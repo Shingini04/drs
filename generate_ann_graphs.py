@@ -19,6 +19,11 @@ from sklearn.model_selection import GroupShuffleSplit
 
 SEED = 42
 EPS = 1e-6
+TARGET_COL_PATTERN = re.compile(r"^T\d+(?:\.\d+)?S$")
+
+
+def is_spectral_target(col):
+    return bool(TARGET_COL_PATTERN.match(str(col)))
 
 
 def load_bundle(data_path, model_path, artifacts_path):

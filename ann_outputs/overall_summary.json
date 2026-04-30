@@ -1,12 +1,12 @@
 {
-  "test_loss_scaled": 0.17514269053936005,
-  "test_mae_scaled": 0.4361504316329956,
-  "overall_mae_log10": 0.2985464036464691,
-  "overall_rmse_log10": 0.3857639354900733,
-  "overall_r2_log10": 0.8757312297821045,
-  "mean_tau": 0.3380693197250366,
-  "mean_phi": 0.3082212209701538,
-  "mean_sigma": 0.459012728630257,
-  "epochs_run": 83,
-  "runtime_seconds": 32.26628613471985
+  "test_loss_scaled": 0.15575963258743286,
+  "test_mae_scaled": 0.4469356834888458,
+  "overall_mae_log10": 0.30318164825439453,
+  "overall_rmse_log10": 0.3891578396640879,
+  "overall_r2_log10": 0.8735349774360657,
+  "mean_tau": 0.3001248240470886,
+  "mean_phi": 0.314724326133728,
+  "mean_sigma": 0.4358420954063523,
+  "epochs_run": 106,
+  "runtime_seconds": 13.97927713394165
 }
